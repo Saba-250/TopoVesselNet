@@ -167,8 +167,8 @@ A CUDA-enabled GPU is recommended for full-scale training and evaluation. CPU ex
 ### 1.Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd TopoVesselNet
+git clone https://github.com/Saba-250/TopoVesselNet
+
 ```
 
 ### 2. Create a Virtual Environment
