@@ -1,3 +1,0 @@
-drive | stage1 1/1 loss=3.2818 val_clDice=0.1473 graph=16 bypass=0.000
-drive | stage2 1/1 loss=0.7698 hard Dice=0.1957
-
