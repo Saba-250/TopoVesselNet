@@ -1,4 +1,3 @@
-"""Training, checkpointing, validation, inference and reproducible output records."""
 from pathlib import Path
 import time, math, json, warnings
 import numpy as np, pandas as pd, torch
