@@ -1,4 +1,4 @@
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24625778-blue.svg)](https://doi.org/10.5281/zenodo.24625777)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24629461.svg)](https://doi.org/10.5281/zenodo.24629461)
 
 [![GitHub Repository](https://img.shields.io/badge/GitHub-TopoVesselNet-blue?logo=github)](https://github.com/Saba-250/TopoVesselNet)
 
