@@ -119,10 +119,8 @@ TopoVesselNet/
 │   └── test_core.py
 │
 ├── validation/
-│   ├── environment.txt
-│   ├── unit_tests.txt
-│   └── validation_logs.txt
-│
+│   └── environment.txt
+│  
 ├── topovesselnet/
 │   ├── __init__.py
 │   ├── baselines.py
