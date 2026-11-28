@@ -375,29 +375,6 @@ python run.py infer \
     --device cuda
 ```
 
-The inference pipeline produces vessel segmentation predictions and associated outputs.
-
-Reference vessel annotations are not required for inference.
-
-## Experimental Components
-
-The framework supports:
-
-- Within-dataset evaluation.
-- Cross-validation.
-- Cross-dataset transfer.
-- Leave-One-Dataset-Out evaluation.
-- Domain adaptation.
-- Ablation studies.
-- Baseline comparisons.
-- Image corruption robustness.
-- Uncertainty evaluation.
-- Threshold sensitivity analysis.
-- Regional refinement analysis.
-- Vessel calibre analysis.
-- Computational profiling.
-- Statistical comparisons.
-
 ## Baseline Models
 
 The implementation includes the following baseline architectures:
@@ -416,8 +393,6 @@ The implementation includes the following baseline architectures:
 | 10 | TFFM |
 | 11 | UGIR |
 
-All baseline models are implemented with compatible binary segmentation interfaces and can be evaluated using the same dataset partitions and evaluation pipeline.
-
 ## Evaluation Metrics
 
 ### Segmentation Metrics
@@ -431,62 +406,6 @@ All baseline models are implemented with compatible binary segmentation interfac
 - Intersection over Union (IoU).
 - ROC-AUC.
 - Precision–Recall AUC.
-
-### Topological Metrics
-
-- clDice.
-- Centreline Dice.
-- Connectivity.
-- Junction detection.
-- Endpoint error.
-- Isolated-component analysis.
-
-### Uncertainty and Calibration Metrics
-
-- Expected Calibration Error (ECE).
-- Risk–Coverage.
-- Area Under the Risk–Coverage Curve (AURC).
-- Uncertainty–Error Spearman correlation.
-- Predictive variance.
-- Refinement coverage.
-
-### Regional Refinement Metrics
-
-- Hard-region Dice before refinement.
-- Hard-region Dice after refinement.
-- Hard-region clDice before refinement.
-- Hard-region clDice after refinement.
-- Refinement area.
-- Uncertainty-based region selection.
-
-### Vessel Calibre Analysis
-
-- Thin-vessel segmentation performance.
-- Medium-vessel segmentation performance.
-- Thick-vessel segmentation performance.
-- Native-resolution vessel calibre measurements.
-
-### Computational Metrics
-
-- Model parameters.
-- Inference latency.
-- GPU memory consumption.
-- Computational profiling.
-
-## Robustness Evaluation
-
-The framework supports robustness evaluation under multiple image corruption conditions.
-
-| Corruption | Severity Levels |
-|---|---|
-| Gaussian noise | 3 |
-| Gaussian blur | 3 |
-| Gamma adjustment | 3 |
-| Contrast modification | 3 |
-| Illumination variation | 3 |
-| JPEG compression | 3 |
-
-Corruption experiments evaluate segmentation performance under varying image-quality conditions.
 
 ## Reproducibility
 
