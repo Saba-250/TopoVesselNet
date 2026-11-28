@@ -1,4 +1,3 @@
-"""Metrics use FOV only. Structural definitions are explicit and tested."""
 import numpy as np
 from scipy import ndimage as ndi, stats
 from skimage.morphology import skeletonize
