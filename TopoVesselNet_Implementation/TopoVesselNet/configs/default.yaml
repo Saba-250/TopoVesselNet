@@ -2,7 +2,6 @@ size: 512
 seed: 17
 seeds: [17, 29, 43, 71, 101]
 pretrained: true
-# Refuse silent random initialization if pretrained weights are unavailable.
 width: 32
 backbone: convnext_tiny
 bottleneck_size: 32
@@ -23,7 +22,7 @@ min_nodes: 32
 knn: 8
 max_distance: 12.0
 max_angle: 45.0
-# Eq. 56 specifies gradient direction, not tangent; use gradient orientation modulo pi.
+
 graph_orientation: gradient
 dropout: 0.2
 soft_skeleton_iters: 10
@@ -31,7 +30,7 @@ focal_alpha: 0.75
 focal_gamma: 2
 boundary_weight: 0.5
 cldice_weight: 0.7
-skeleton_weight: 0.5 # explicit added supervision; manuscript does not include this term
+skeleton_weight: 0.5 
 consistency_weight: 0.3
 coarse_weight: 0.3
 domain_weight: 0.1
@@ -50,8 +49,7 @@ patches_per_image: 40
 hard_fraction: 0.7
 min_vessel_fraction: 0.05
 ece_bins: 15
-# Explicit implementation choices where the manuscript is underspecified.
-# Primary overlap metrics at standardized resolution; native resolution for calibre analysis.
+
 metric_space: standardized
 threshold_grid: 101
 fold_seed: 2026
