@@ -1,6 +1,3 @@
-"""Generate measured-only tables, per-seed statistics and 600-dpi figures.
-Missing runs stay missing; no manuscript result values are embedded.
-"""
 from pathlib import Path
 import json, warnings
 import numpy as np, pandas as pd
