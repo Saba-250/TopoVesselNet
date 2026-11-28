@@ -15,7 +15,7 @@ def read_rgb(p):
 def read_mask(p):
     with Image.open(p) as im:
         a=np.asarray(im.convert('RGB'))
-    # Reject colored artery-vein labels, not binary vessel labels.
+    
     if np.any(a[:,:,0]!=a[:,:,1]) or np.any(a[:,:,1]!=a[:,:,2]): raise ValueError(f'Non-grayscale mask: {p}. Supply original binary vessel annotation.')
     a=a[:,:,0]; return (a>0 if a.max()<=1 else a>=128).astype(np.uint8)
 def derive_fov(rgb):
