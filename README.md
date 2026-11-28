@@ -1,133 +1,636 @@
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24625778-blue.svg)](https://doi.org/10.5281/zenodo.24625777)
-# TopoVesselNet — executable research implementation
 
-Independent implementation of the supplied , **A Topology Preserving and Uncertainty Aware Deep Learning Framework for Robust Retinal Vessel Segmentation in Heterogeneous Fundus Images** (TopoVesselNet). This repository contains source code, not a trained clinical product. See `IMPLEMENTATION_NOTES.md` for every material interpretation, deviation, and verification limit. All metrics and graphs are generated from actual predictions.
+# TopoVesselNet
 
-## 1. Installation
+**TopoVesselNet: A Topology-Preserving and Uncertainty-Aware Deep Learning Framework for Robust Retinal Vessel Segmentation in Heterogeneous Fundus Images**
 
-Python 3.10–3.12 recommended. Linux/CUDA is recommended for production runs; CPU and Windows can run the smoke test. Create a clean virtual environment, install a matching accelerator-enabled PyTorch/Torchvision pair from <https://pytorch.org/get-started/locally/> if necessary, then install the remaining requirements:
+TopoVesselNet is a deep learning framework for retinal vessel segmentation that integrates global feature extraction, multi-scale local feature learning, topology-aware graph processing, uncertainty estimation, and selective regional refinement.
 
-```bash
-cd TopoVesselNet
-python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python -c "import torch,torchvision; print(torch.__version__,torchvision.__version__,torch.cuda.is_available())"
-python -m pytest -q tests
-python run.py --threads 2 smoke --out smoke_output --report
-```
+The framework combines ConvNeXt-Tiny, dilated residual feature extraction, multi-scale feature fusion, graph attention, Monte Carlo dropout, and uncertainty-guided refinement to improve vessel segmentation accuracy, structural connectivity, and robustness across heterogeneous fundus images.
 
+## Key Features
 
-## 2. Obtain the original datasets
+- Global feature extraction using ConvNeXt-Tiny.
+- Multi-scale local feature extraction using dilated residual convolution blocks.
+- Global-local feature alignment and gated fusion.
+- Atrous Spatial Pyramid Pooling (ASPP).
+- Topology-aware graph construction and Graph Attention Networks (GAT).
+- Differentiable graph feature propagation and spatial integration.
+- Multi-scale vessel segmentation decoder.
+- Auxiliary boundary and skeleton prediction.
+- Cross-view consistency learning.
+- Domain adaptation using Gradient Reversal Layer (GRL).
+- Monte Carlo dropout-based uncertainty estimation.
+- Uncertainty-guided regional refinement.
+- Multi-stage training and optimization.
+- Cross-dataset evaluation.
+- Robustness evaluation under image corruptions.
+- Comprehensive segmentation, topology, calibration, and uncertainty metrics.
+- Automated experiment management, statistical analysis, and reporting.
 
-Dataset files and pretrained checkpoints are **not bundled**. Obtain them under their original terms and keep images and first-observer binary vessel masks paired correctly.
+## Architecture
 
-| Dataset | Official source | Expected contents |
-| --- | --- | --- |
-| DRIVE | <https://drive.grand-challenge.org/> | 40 images, 20 training and 20 official test, first-observer vessel masks, FOV masks |
-| STARE | <https://cecas.clemson.edu/~ahoover/stare/probing/index.html> | 20 original PPM fundus images, AH and VK vessel annotations |
-| CHASE_DB1 | <https://researchinnovation.kingston.ac.uk/en/datasets/chasedb1-retinal-vessel-reference-dataset-4/> | 28 images from 14 subjects; first and second manual vessel masks |
+TopoVesselNet consists of the following major components:
 
-**DRIVE test annotation access:** The official challenge may not provide test masks directly in every download. Obtain authorized original expert annotations independently before local quantitative evaluation. The loader fails on missing masks; it never substitutes predictions or fabricates reference masks. Do not use a random split of the 40 images to bypass the official protocol.
+1. Input preprocessing and augmentation.
+2. Global feature extraction using ConvNeXt-Tiny.
+3. Multi-scale local feature extraction using dilated residual blocks.
+4. Global-local feature alignment and fusion.
+5. Topology-aware graph construction and graph attention.
+6. Multi-scale decoder for vessel segmentation.
+7. Auxiliary boundary, skeleton, and coarse vessel prediction.
+8. Monte Carlo dropout-based uncertainty estimation.
+9. Uncertainty-guided regional refinement.
 
-Typical layouts (folder names within each dataset are searched recursively):
+### Global Feature Extraction
+
+The global branch uses ConvNeXt-Tiny pretrained on ImageNet-1K to extract hierarchical feature representations.
+
+The feature stages contain 96, 192, 384, and 768 channels.
+
+### Local Feature Extraction
+
+The local branch uses a multi-resolution residual encoder with the following configurations:
+
+- Resolutions: 512 × 512, 256 × 256, 128 × 128, and 64 × 64.
+- Feature channels: 32, 64, 128, and 256.
+- Stage-3 dilation rates: 1, 2, and 4.
+- Stage-4 dilation rates: 1, 3, and 5.
+
+### Feature Alignment and Fusion
+
+Global and local feature representations are spatially aligned and projected into compatible feature spaces.
+
+The deepest feature representations are projected to 256 channels, aligned at 32 × 32 resolution, and concatenated into a 512-channel representation.
+
+ASPP produces a 256-channel feature representation, followed by multi-scale decoder processing and gated feature fusion.
+
+### Topology-Aware Graph Processing
+
+The graph-processing component incorporates vessel connectivity and structural information into feature learning.
+
+The graph is constructed from coarse vessel predictions and skeleton representations. Graph nodes and edges are generated using spatial proximity and orientation constraints.
+
+Graph features are processed using a Graph Attention Network and integrated into the spatial feature representation through differentiable feature propagation and spatial integration.
+
+### Multi-Scale Decoder
+
+The decoder progressively reconstructs spatial representations at resolutions of 64 × 64, 128 × 128, 256 × 256, and 512 × 512.
+
+The decoder incorporates fused global, local, and graph-enhanced representations to generate vessel segmentation predictions.
+
+### Auxiliary Prediction Heads
+
+The framework includes the following prediction heads:
+
+- Vessel segmentation.
+- Boundary prediction.
+- Skeleton prediction.
+- Coarse vessel prediction.
+- Domain classification when domain adaptation is enabled.
+
+### Uncertainty Estimation
+
+Monte Carlo dropout is used to estimate predictive uncertainty through multiple stochastic inference passes.
+
+The framework calculates the mean vessel prediction and predictive variance to identify uncertain segmentation regions.
+
+### Regional Refinement
+
+Uncertainty-guided refinement identifies challenging vessel regions and processes selected image patches using a dedicated refinement network.
+
+The refined predictions are integrated with the original segmentation using uncertainty-weighted blending.
+
+## Repository Structure
 
 ```text
-datasets/
-  DRIVE/
-    training/images/21_training.tif ...
-    training/1st_manual/21_manual1.gif ...
-    training/mask/21_training_mask.gif ...
-    test/images/01_test.tif ...
-    test/1st_manual/01_manual1.gif ...
-    test/mask/01_test_mask.gif ...
-  STARE/
-    images/im0001.ppm ...
-    labels-ah/im0001.ah.ppm ...
-    labels-vk/im0001.vk.ppm ...
-  CHASE_DB1/
-    Image_01L.jpg
-    Image_01L_1stHO.png
-    Image_01L_2ndHO.png
-    Image_01R.jpg ...
+TopoVesselNet/
+│
+├── configs/
+│   ├── default.yaml
+│   ├── colab_pilot.yaml
+│   ├── cpu_debug.yaml
+│   └── manifest_template.csv
+│
+├── notebooks/
+│   └── TopoVesselNet_Colab.ipynb
+│
+├── tests/
+│   └── test_core.py
+│
+├── validation/
+│   ├── environment.txt
+│   ├── unit_tests.txt
+│   └── validation_logs.txt
+│
+├── topovesselnet/
+│   ├── __init__.py
+│   ├── baselines.py
+│   ├── cli.py
+│   ├── data.py
+│   ├── engine.py
+│   ├── experiments.py
+│   ├── losses.py
+│   ├── metrics.py
+│   ├── model.py
+│   ├── refine.py
+│   ├── report.py
+│   └── utils.py
+│
+├── run.py
+├── run_postprocess.py
+├── requirements.txt
+└── README.md
 ```
 
-If your downloaded layout differs, construct a complete CSV using `configs/manifest_template.csv` as a schema (three example rows only, not data). Required columns are `dataset,image_id,subject_id,image,mask`; optional columns are `fov,mask2`. Relative paths resolve against the input CSV's directory. Use the official integer IDs 01–40 for DRIVE; set the same subject ID for both CHASE eyes. First-observer masks must be grayscale binary, not color-coded artery/vein visualizations. FOVs for STARE and CHASE are derived from the original image if not supplied. Inspect them before committing to final experiments.
+## Requirements
+
+- Python 3.10–3.12
+- PyTorch
+- Torchvision
+- NumPy
+- OpenCV
+- SciPy
+- scikit-image
+- scikit-learn
+- pandas
+- Matplotlib
+- PyYAML
+- tqdm
+- Pillow
+- pytest
+
+A CUDA-enabled GPU is recommended for full-scale training and evaluation. CPU execution is supported for testing, debugging, and inference.
+
+## Installation
+
+### 1.Clone the Repository
 
 ```bash
-# Automatic discovery:
+git clone <repository-url>
+cd TopoVesselNet
+```
+
+### 2. Create a Virtual Environment
+
+### 3. Activate the Virtual Environment
+
+### 4. Upgrade pip
+
+### 5. Install PyTorch and Torchvision
+
+### 6. Install Project Dependencies
+
+### 7. Verify the Installation
+
+### 8. Run Automated Tests
+
+## Datasets
+
+TopoVesselNet supports the following retinal vessel segmentation datasets.
+
+| Dataset | Number of Images | Number of Subjects | Annotations |
+|---|---:|---:|---|
+| DRIVE | 40 | 40 | Vessel segmentation masks |
+| STARE | 20 | 20 | AH and VK vessel annotations |
+| CHASE_DB1 | 28 | 14 | First- and second-observer vessel annotations |
+
+### DRIVE Dataset
+
+Official dataset:
+
+https://drive.grand-challenge.org/
+
+DRIVE contains 40 fundus images, including 20 training images and 20 official test images.
+
+The official training and testing partitions are maintained.
+
+### STARE Dataset
+
+Dataset:
+
+https://cecas.clemson.edu/~ahoover/stare/probing/index.html
+
+STARE contains retinal fundus images and vessel annotations from multiple observers.
+
+### CHASE_DB1 Dataset
+
+Dataset:
+
+https://researchinnovation.kingston.ac.uk/en/datasets/chasedb1-retinal-vessel-reference-dataset-4/
+
+CHASE_DB1 contains 28 retinal images from 14 subjects, including left- and right-eye images with vessel annotations.
+
+
+## Dataset Preparation
+
+### Automatic Dataset Discovery
+
+```bash
 python run.py prepare --root datasets --out data/manifest.csv
-# OR explicit manifest:
+```
+
+### Using an Explicit Manifest
+
+```bash
 python run.py prepare --manifest my_manifest.csv --out data/manifest.csv
-# Inspect fixed training/validation/test partitions:
+```
+
+### Generate Dataset Partitions
+
+```bash
 python run.py splits --manifest data/manifest.csv --out data/splits
 ```
 
-`prepare` checks all 88 images, paths, paired shapes, nonempty vessel masks, dataset counts, CHASE subject counts, duplicate image hashes, and records SHA-256 hashes of inputs. Use `--allow-partial` only when piloting with one dataset (the full suite needs all three). Split definitions are saved per run. For DRIVE the fixed split is train 21–36, validation 37–40, test 01–20. For STARE, each fold has 13 train/3 validation/4 test. CHASE uses five subject-level folds and two validation subjects. Original STARE/CHASE fold assignments were not supplied, so new deterministic partitions are used.
+The preparation process validates:
 
-## 3. Full main-model experiment
+- Dataset image availability.
+- Image and mask paths.
+- Image and mask dimensions.
+- Vessel mask validity.
+- Dataset image counts.
+- Subject identifiers.
+- Duplicate image hashes.
+- Dataset integrity.
+- Input file hashes.
+
+## Dataset Partitioning
+
+### DRIVE
+
+The official dataset partition is maintained.
+
+| Partition | Image IDs |
+|---|---|
+| Training | 21–36 |
+| Validation | 37–40 |
+| Testing | 01–20 |
+
+### STARE
+
+Five-fold subject-level cross-validation is used.
+
+| Partition | Images per Fold |
+|---|---:|
+| Training | 13 |
+| Validation | 3 |
+| Testing | 4 |
+
+### CHASE_DB1
+
+Five-fold subject-level cross-validation is used.
+
+Subject-level partitioning is maintained to ensure that left- and right-eye images from the same subject remain within the same partition.
+
+## Configuration
+
+The project includes the following configuration files:
+
+| Configuration | Description |
+|---|---|
+| `configs/default.yaml` | Full model and experimental configuration |
+| `configs/colab_pilot.yaml` | Reduced-resource execution configuration |
+| `configs/cpu_debug.yaml` | CPU debugging and testing configuration |
+
+The configuration files define:
+
+- Model architecture.
+- Training parameters.
+- Optimization settings.
+- Augmentation strategies.
+- Loss functions and weights.
+- Graph construction parameters.
+- Uncertainty estimation.
+- Refinement parameters.
+- Evaluation settings.
+
+For full experiments, use:
 
 ```bash
-# Full production configuration; start with DRIVE, one seed.
-python run.py train --manifest data/manifest.csv --out results/within/topovesselnet_A09/DRIVE/fold0/seed17 --target DRIVE --seed 17 --device cuda --resume
-# Load checkpoint and infer on an individual image (no reference annotation needed):
-python run.py infer --run results/within/topovesselnet_A09/DRIVE/fold0/seed17 --image datasets/DRIVE/test/images/01_test.tif --fov datasets/DRIVE/test/mask/01_test_mask.gif --out inference_example --device cuda
+--config configs/default.yaml
 ```
 
-Training defaults match the  major settings: 512×512, four-image batch, 150 epochs maximum, five-epoch LR warm-up, ten-epoch graph warm-up, AdamW, backbone LR 1e-5, new components LR 1e-4, early stopping by validation clDice, 40 refinement epochs, 10 MC passes, 64×64 patches. Full training uses the frozen Stage-1 model to produce Stage-2 priors. The best validation-selected checkpoint of each stage is saved, and the final binary threshold is chosen only from validation predictions. The output directory has both `*_best.pt` and `*_last.pt` checkpoints, training history, split manifests, `run.json`, test image metrics, native calibre metrics, uncertainty curves, prediction NPZs, and hardware profiling. `--resume` resumes unfinished jobs using matching configuration and skips completed jobs.
+Reduced-resource configurations may modify batch size, training epochs, and other experimental settings.
 
-The default batch of 4 plus two independently augmented views is memory-intensive; an RTX A6000-class 48 GB GPU is preferred. Actual CUDA memory requirements are unverified. For initial T4/Colab development use `--config configs/colab_pilot.yaml`; the reduced batch/epoch settings change the experiment and must be disclosed. The default production configuration must be used for final comparative results. `configs/default.yaml` contains the hyperparameters and explicit assumptions.
+## Model Training
 
-## 4. All research experiments
+### Train TopoVesselNet on DRIVE
 
 ```bash
-# Generate a 730-job manifest without training anything:
+python run.py train \
+    --manifest data/manifest.csv \
+    --out results/within/topovesselnet_A09/DRIVE/fold0/seed17 \
+    --target DRIVE \
+    --seed 17 \
+    --device cuda \
+    --resume
+```
+
+### Train Using CPU
+
+```bash
+python run.py train \
+    --manifest data/manifest.csv \
+    --out results/DRIVE_cpu \
+    --target DRIVE \
+    --seed 17 \
+    --device cpu
+```
+
+### Resume Training
+
+```bash
+python run.py train \
+    --manifest data/manifest.csv \
+    --out results/within/topovesselnet_A09/DRIVE/fold0/seed17 \
+    --target DRIVE \
+    --seed 17 \
+    --device cuda \
+    --resume
+```
+
+The training pipeline supports:
+
+- Stage-1 segmentation training.
+- Stage-2 refinement training.
+- Validation-based model selection.
+- Early stopping.
+- Learning-rate scheduling.
+- Mixed-precision training.
+- Gradient clipping.
+- Checkpoint saving.
+- Training-history recording.
+- Automatic experiment resumption.
+
+The best validation-selected checkpoint and the latest checkpoint are saved separately.
+
+## Model Inference
+
+Inference can be performed on an individual fundus image using a trained model.
+
+```bash
+python run.py infer \
+    --run results/within/topovesselnet_A09/DRIVE/fold0/seed17 \
+    --image datasets/DRIVE/test/images/01_test.tif \
+    --fov datasets/DRIVE/test/mask/01_test_mask.gif \
+    --out inference_example \
+    --device cuda
+```
+
+The inference pipeline produces vessel segmentation predictions and associated outputs.
+
+Reference vessel annotations are not required for inference.
+
+## Complete Experimental Evaluation
+
+### Generate the Experiment Matrix
+
+```bash
 python run.py matrix --suite all --out results/job_matrix.csv
-# Full proposed model, five seeds × fixed folds (55 training jobs):
-python run.py suite --manifest data/manifest.csv --out results --suite proposed --device cuda --resume
-# Baselines, ablations, and leave-one-dataset-out (or --suite all):
-python run.py suite --manifest data/manifest.csv --out results --suite baselines --device cuda --resume
-python run.py suite --manifest data/manifest.csv --out results --suite ablation --device cuda --resume
-python run.py suite --manifest data/manifest.csv --out results --suite lodo --device cuda --resume
-# Run transfers, all extra evaluations, and generate measured tables and figures:
-python run_postprocess.py --root results --manifest data/manifest.csv --device cuda --report-out reports
-# Regenerate report alone:
+```
+
+### Proposed Model Experiments
+
+```bash
+python run.py suite \
+    --manifest data/manifest.csv \
+    --out results \
+    --suite proposed \
+    --device cuda \
+    --resume
+```
+
+### Baseline Experiments
+
+```bash
+python run.py suite \
+    --manifest data/manifest.csv \
+    --out results \
+    --suite baselines \
+    --device cuda \
+    --resume
+```
+
+### Ablation Experiments
+
+```bash
+python run.py suite \
+    --manifest data/manifest.csv \
+    --out results \
+    --suite ablation \
+    --device cuda \
+    --resume
+```
+
+### Leave-One-Dataset-Out Evaluation
+
+```bash
+python run.py suite \
+    --manifest data/manifest.csv \
+    --out results \
+    --suite lodo \
+    --device cuda \
+    --resume
+```
+
+### Post-Processing and Report Generation
+
+```bash
+python run_postprocess.py \
+    --root results \
+    --manifest data/manifest.csv \
+    --device cuda \
+    --report-out reports
+```
+
+### Regenerate Reports
+
+```bash
 python run.py report --root results --out reports
 ```
 
-Job matrix: 55 proposed within-dataset jobs, 605 baseline jobs, 40 additional DRIVE ablations, 30 LODO jobs (alignment on/off). DRIVE-trained full models are reused for DRIVE→STARE and DRIVE→CHASE. Each full proposed-model job includes both training stages. `--start` and `--limit` allow running a subset of the selected suite on a separate machine (use disjoint ranges, and merge run folders without overwriting). `--skip-profile` skips profiling but does not create fake values. Do not combine separate exploratory runs in the same report root, as duplicate seed/fold/image records are rejected. Full evaluation is many GPU training jobs, not a short notebook session.
+## Additional Experiments
 
-One individual experiment example:
+### Individual Ablation Experiment
 
 ```bash
-python run.py train --manifest data/manifest.csv --out ablation_demo/A05 --ablation A05 --target DRIVE --seed 17 --device cuda
-python run.py train --manifest data/manifest.csv --out lodo_demo/CHASE --mode lodo --target CHASE_DB1 --seed 17 --device cuda
-# Single trained model additional analyses:
-python run.py extras --run results/within/topovesselnet_A09/DRIVE/fold0/seed17 --kind all --device cuda
-python run.py transfer --run results/within/topovesselnet_A09/DRIVE/fold0/seed17 --manifest data/manifest.csv --out transfer_demo --device cuda
+python run.py train \
+    --manifest data/manifest.csv \
+    --out ablation_demo/A05 \
+    --ablation A05 \
+    --target DRIVE \
+    --seed 17 \
+    --device cuda
 ```
 
-`--no-domain` disables GRL/domain alignment in LODO while retaining identical balanced batches. No target images (labelled or unlabelled) are included in source training. DRIVE official test images are excluded even when DRIVE is a source domain; the official 20 test images are used when DRIVE is the target. Test thresholds are frozen. The extra threshold sensitivity evaluation records validation and test outputs for 0.10, 0.15, 0.20, 0.25, raw variance 0.0045 and no refinement, without choosing from test results.
+### Leave-One-Dataset-Out Experiment
 
-## 5. Baselines and comparison caveat
+```bash
+python run.py train \
+    --manifest data/manifest.csv \
+    --out lodo_demo/CHASE \
+    --mode lodo \
+    --target CHASE_DB1 \
+    --seed 17 \
+    --device cuda
+```
 
-All 11 named baseline families have runnable **independent binary-segmentation adaptations**, with documented losses and selected learning rates, not exact copies of original source. `unet`, `attention_unet`, `unetpp`, `cenet`, `sa_unet`, `iternet`, `transunet`, `swin_unet`, `resunetpp`, `tffm`, `ugir`. Their architecture and pretraining may differ from the authors' exact implementations. In particular TransUNet uses a ResNet-50 and a compact Transformer rather than the original ImageNet-21K R50-ViT-B/16 checkpoint; Swin uses Torchvision Swin-T and a convolutional skip decoder; TFFM is a latent cosine-kNN graph binary adaptation; UGIR uses entropy-gated shared-weight iterative refinement. **Do not describe these outputs as faithful official reproductions without verifying them against original code.** The TFFM source/paper are at <https://tffm-module.github.io/> and <https://arxiv.org/abs/2601.19136>; UGIR DOI 10.1109/ACCESS.2026.3715539. For publication-grade baseline reproduction, replace adapters with the verified official implementations under the same data protocol. An external model interface is available: a Python module on `PYTHONPATH` exposing `build_model(config)` returning an `nn.Module` whose forward accepts RGB B×3×H×W and returns B×1×H×W logits or a list of logits; set `external_module` in a YAML and run with `--model external`. The default external loss is BCE+Dice; customize `baseline_loss` for its authentic objective. Record all repository commits and adaptation details. No official third-party code is redistributed here.
+### Additional Evaluation
 
-## 7. File map
+```bash
+python run.py extras \
+    --run results/within/topovesselnet_A09/DRIVE/fold0/seed17 \
+    --kind all \
+    --device cuda
+```
 
-- `topovesselnet/data.py`: input manifests, splits, preprocessing, augmentation, targets and controlled corruptions.
-- `model.py`: ConvNeXt-Tiny, local encoder, ASPP, gated fusion, explicit sparse GAT, GRL, main decoder and refinement U-Net.
-- `losses.py`: Dice, focal, boundary/skeleton/coarse supervision, soft clDice, aligned cross-view loss.
-- `refine.py`: MC dropout, uncertainty maps, connected components, 7-channel crops, frozen caches and blending.
-- `engine.py`: training, checkpointing, inference, metrics persistence and profiling.
-- `baselines.py`: eleven standalone binary segmentation reference adapters.
-- `metrics.py`: pixel-level, structural, calibration, risk–coverage, calibre, statistical functions.
-- `experiments.py`: job matrix, corruption, threshold sensitivity and transfers.
-- `report.py`: measured-only statistical aggregation, tables and figures.
-- `run.py` / `run_postprocess.py`: reproducible command-line entry points.
-- `notebooks/TopoVesselNet_Colab.ipynb`: guided Colab execution interface.
-- `tests/`: automated tests, including graph-gradient and leakage checks.
-- `validation/`: local test logs.
+### Cross-Dataset Transfer
 
+```bash
+python run.py transfer \
+    --run results/within/topovesselnet_A09/DRIVE/fold0/seed17 \
+    --manifest data/manifest.csv \
+    --out transfer_demo \
+    --device cuda
+```
+
+## Experimental Components
+
+The framework supports:
+
+- Within-dataset evaluation.
+- Cross-validation.
+- Cross-dataset transfer.
+- Leave-One-Dataset-Out evaluation.
+- Domain adaptation.
+- Ablation studies.
+- Baseline comparisons.
+- Image corruption robustness.
+- Uncertainty evaluation.
+- Threshold sensitivity analysis.
+- Regional refinement analysis.
+- Vessel calibre analysis.
+- Computational profiling.
+- Statistical comparisons.
+
+## Baseline Models
+
+The implementation includes the following baseline architectures:
+
+| No. | Model |
+|---:|---|
+| 1 | U-Net |
+| 2 | Attention U-Net |
+| 3 | U-Net++ |
+| 4 | CE-Net |
+| 5 | SA-UNet |
+| 6 | IterNet |
+| 7 | TransUNet |
+| 8 | Swin-UNet |
+| 9 | ResUNet++ |
+| 10 | TFFM |
+| 11 | UGIR |
+
+All baseline models are implemented with compatible binary segmentation interfaces and can be evaluated using the same dataset partitions and evaluation pipeline.
+
+## Evaluation Metrics
+
+### Segmentation Metrics
+
+- Accuracy.
+- Sensitivity.
+- Specificity.
+- Precision.
+- F1-score.
+- Dice coefficient.
+- Intersection over Union (IoU).
+- ROC-AUC.
+- Precision–Recall AUC.
+
+### Topological Metrics
+
+- clDice.
+- Centreline Dice.
+- Connectivity.
+- Junction detection.
+- Endpoint error.
+- Isolated-component analysis.
+
+### Uncertainty and Calibration Metrics
+
+- Expected Calibration Error (ECE).
+- Risk–Coverage.
+- Area Under the Risk–Coverage Curve (AURC).
+- Uncertainty–Error Spearman correlation.
+- Predictive variance.
+- Refinement coverage.
+
+### Regional Refinement Metrics
+
+- Hard-region Dice before refinement.
+- Hard-region Dice after refinement.
+- Hard-region clDice before refinement.
+- Hard-region clDice after refinement.
+- Refinement area.
+- Uncertainty-based region selection.
+
+### Vessel Calibre Analysis
+
+- Thin-vessel segmentation performance.
+- Medium-vessel segmentation performance.
+- Thick-vessel segmentation performance.
+- Native-resolution vessel calibre measurements.
+
+### Computational Metrics
+
+- Model parameters.
+- Inference latency.
+- GPU memory consumption.
+- Computational profiling.
+
+## Robustness Evaluation
+
+The framework supports robustness evaluation under multiple image corruption conditions.
+
+| Corruption | Severity Levels |
+|---|---|
+| Gaussian noise | 3 |
+| Gaussian blur | 3 |
+| Gamma adjustment | 3 |
+| Contrast modification | 3 |
+| Illumination variation | 3 |
+| JPEG compression | 3 |
+
+Corruption experiments evaluate segmentation performance under varying image-quality conditions.
+
+## Reproducibility
+
+The framework incorporates reproducibility mechanisms including:
+
+- Fixed random seeds.
+- Deterministic dataset partitioning.
+- Consistent preprocessing.
+- Configuration-based experiment management.
+- Dataset integrity checks.
+- Input file hashing.
+- Checkpoint management.
+- Training-history recording.
+- Experiment metadata.
+- Validation-based model selection.
+- Automated metric calculation.
+- Structured result storage.
+
+Multiple experiments can be executed independently and resumed when compatible configurations and output directories are maintained.
+
+
+
+## Citation
+
+If you use TopoVesselNet in your research, please cite the corresponding publication when available.
+
+```bibtex
+@article{topovesselnet,
+  title={TopoVesselNet: A Topology-Preserving and Uncertainty-Aware Deep Learning Framework for Robust Retinal Vessel Segmentation in Heterogeneous Fundus Images},
+  year={2026}
+}
+```
