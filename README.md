@@ -1,5 +1,7 @@
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24625778-blue.svg)](https://doi.org/10.5281/zenodo.24625777)
 
+[![GitHub Repository](https://img.shields.io/badge/GitHub-TopoVesselNet-blue?logo=github)](https://github.com/Saba-250/TopoVesselNet)
+
 # TopoVesselNet
 
 **TopoVesselNet: A Topology-Preserving and Uncertainty-Aware Deep Learning Framework for Robust Retinal Vessel Segmentation in Heterogeneous Fundus Images**
