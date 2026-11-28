@@ -1,4 +1,3 @@
-"""Data discovery, fixed split manifests, aligned preprocessing, and synthetic test data."""
 import re, warnings, json
 from pathlib import Path
 import cv2, numpy as np, pandas as pd, torch
