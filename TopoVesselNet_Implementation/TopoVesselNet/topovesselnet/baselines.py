@@ -1,7 +1,3 @@
-"""Independent binary-segmentation reference implementations.
-These are not official repositories or verified exact paper reproductions.
-Each adapter exposes the same dictionary interface as TopoVesselNet.
-"""
 import importlib, math
 import torch
 from torch import nn
