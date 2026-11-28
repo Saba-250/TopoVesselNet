@@ -1,3 +1,4 @@
+[![DOI](https://zenodo.org/badge/github/1475474639.svg)](https://doi.org/10.5281/zenodo.24625777)
 # TopoVesselNet — executable research implementation
 
 Independent implementation of the supplied manuscript, **A Topology Preserving and Uncertainty Aware Deep Learning Framework for Robust Retinal Vessel Segmentation in Heterogeneous Fundus Images** (TopoVesselNet). This repository contains source code, not a trained clinical product. See `IMPLEMENTATION_NOTES.md` for every material interpretation, deviation, and verification limit. All metrics and graphs are generated from actual predictions; no manuscript performance numbers are used as outputs.
