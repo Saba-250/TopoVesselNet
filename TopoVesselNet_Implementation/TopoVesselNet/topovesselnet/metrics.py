@@ -14,8 +14,7 @@ def cldice(p,y,m):
     p=p.astype(bool)&m;y=y.astype(bool)&m;s=skeletonize(p);t=skeletonize(y);a=ratio((s&y).sum(),s.sum());b=ratio((t&p).sum(),t.sum());return 2*a*b/(a+b) if np.isfinite(a+b) and a+b>0 else (1. if not p.any() and not y.any() else 0.)
 def nearest_dist(m):return ndi.distance_transform_edt(~m) if m.any() else np.full(m.shape,np.inf)
 def branch_connectivity(s,t,p,tol=3):
-    # Decompose reference skeleton into chains by removing junction pixels; each chain is preserved
-    # if endpoints are matched to the same predicted connected component and >=80% of chain is covered.
+
     _,_,_,junction=structural(t);chains,n=ndi.label(t&~junction.astype(bool),np.ones((3,3)));pl,_=ndi.label(p,np.ones((3,3)));dist,idx=ndi.distance_transform_edt(~p,return_indices=True) if p.any() else (np.full(p.shape,np.inf),np.zeros((2,*p.shape),int));valid=0;kept=0
     for k in range(1,n+1):
         q=chains==k
