@@ -1,4 +1,3 @@
-"""Main architecture, sparse GAT, gradient reversal, and regional U-Net."""
 import math
 import numpy as np
 import torch
