@@ -1,4 +1,3 @@
-"""Run transfer and additional experiments on completed within-dataset full models."""
 import argparse,json
 from pathlib import Path
 from topovesselnet.experiments import extras,transfer_from_drive
