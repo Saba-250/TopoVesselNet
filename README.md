@@ -1,7 +1,7 @@
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24625778-blue.svg)](https://doi.org/10.5281/zenodo.24625777)
 # TopoVesselNet — executable research implementation
 
-Independent implementation of the supplied manuscript, **A Topology Preserving and Uncertainty Aware Deep Learning Framework for Robust Retinal Vessel Segmentation in Heterogeneous Fundus Images** (TopoVesselNet). This repository contains source code, not a trained clinical product. See `IMPLEMENTATION_NOTES.md` for every material interpretation, deviation, and verification limit. All metrics and graphs are generated from actual predictions; no manuscript performance numbers are used as outputs.
+Independent implementation of the supplied , **A Topology Preserving and Uncertainty Aware Deep Learning Framework for Robust Retinal Vessel Segmentation in Heterogeneous Fundus Images** (TopoVesselNet). This repository contains source code, not a trained clinical product. See `IMPLEMENTATION_NOTES.md` for every material interpretation, deviation, and verification limit. All metrics and graphs are generated from actual predictions.
 
 ## 1. Installation
 
@@ -19,7 +19,6 @@ python -m pytest -q tests
 python run.py --threads 2 smoke --out smoke_output --report
 ```
 
-The smoke command creates **synthetic** retinal-like fixtures, trains the small test architecture for one epoch in each stage, evaluates twenty synthetic test images, and generates a small report. It needs neither network access nor a GPU. The default research configuration uses the real ConvNeXt-Tiny backbone at 512×512 and requires pretrained ImageNet-1K weights (downloaded by Torchvision). It does not silently fall back to random weights. Do not use the `tiny_test` backbone, `cpu_debug.yaml`, or `colab_pilot.yaml` to report the manuscript's final experimental results.
 
 ## 2. Obtain the original datasets
 
@@ -77,7 +76,7 @@ python run.py train --manifest data/manifest.csv --out results/within/topovessel
 python run.py infer --run results/within/topovesselnet_A09/DRIVE/fold0/seed17 --image datasets/DRIVE/test/images/01_test.tif --fov datasets/DRIVE/test/mask/01_test_mask.gif --out inference_example --device cuda
 ```
 
-Training defaults match the manuscript's major settings: 512×512, four-image batch, 150 epochs maximum, five-epoch LR warm-up, ten-epoch graph warm-up, AdamW, backbone LR 1e-5, new components LR 1e-4, early stopping by validation clDice, 40 refinement epochs, 10 MC passes, 64×64 patches. Full training uses the frozen Stage-1 model to produce Stage-2 priors. The best validation-selected checkpoint of each stage is saved, and the final binary threshold is chosen only from validation predictions. The output directory has both `*_best.pt` and `*_last.pt` checkpoints, training history, split manifests, `run.json`, test image metrics, native calibre metrics, uncertainty curves, prediction NPZs, and hardware profiling. `--resume` resumes unfinished jobs using matching configuration and skips completed jobs.
+Training defaults match the  major settings: 512×512, four-image batch, 150 epochs maximum, five-epoch LR warm-up, ten-epoch graph warm-up, AdamW, backbone LR 1e-5, new components LR 1e-4, early stopping by validation clDice, 40 refinement epochs, 10 MC passes, 64×64 patches. Full training uses the frozen Stage-1 model to produce Stage-2 priors. The best validation-selected checkpoint of each stage is saved, and the final binary threshold is chosen only from validation predictions. The output directory has both `*_best.pt` and `*_last.pt` checkpoints, training history, split manifests, `run.json`, test image metrics, native calibre metrics, uncertainty curves, prediction NPZs, and hardware profiling. `--resume` resumes unfinished jobs using matching configuration and skips completed jobs.
 
 The default batch of 4 plus two independently augmented views is memory-intensive; an RTX A6000-class 48 GB GPU is preferred. Actual CUDA memory requirements are unverified. For initial T4/Colab development use `--config configs/colab_pilot.yaml`; the reduced batch/epoch settings change the experiment and must be disclosed. The default production configuration must be used for final comparative results. `configs/default.yaml` contains the hyperparameters and explicit assumptions.
 
@@ -114,28 +113,7 @@ python run.py transfer --run results/within/topovesselnet_A09/DRIVE/fold0/seed17
 
 ## 5. Baselines and comparison caveat
 
-All 11 named baseline families have runnable **independent binary-segmentation adaptations**, with documented losses and manuscript-selected learning rates, not exact copies of original source. `unet`, `attention_unet`, `unetpp`, `cenet`, `sa_unet`, `iternet`, `transunet`, `swin_unet`, `resunetpp`, `tffm`, `ugir`. Their architecture and pretraining may differ from the authors' exact implementations. In particular TransUNet uses a ResNet-50 and a compact Transformer rather than the original ImageNet-21K R50-ViT-B/16 checkpoint; Swin uses Torchvision Swin-T and a convolutional skip decoder; TFFM is a latent cosine-kNN graph binary adaptation; UGIR uses entropy-gated shared-weight iterative refinement. **Do not describe these outputs as faithful official reproductions without verifying them against original code.** The TFFM source/paper are at <https://tffm-module.github.io/> and <https://arxiv.org/abs/2601.19136>; UGIR DOI 10.1109/ACCESS.2026.3715539. For publication-grade baseline reproduction, replace adapters with the verified official implementations under the same data protocol. An external model interface is available: a Python module on `PYTHONPATH` exposing `build_model(config)` returning an `nn.Module` whose forward accepts RGB B×3×H×W and returns B×1×H×W logits or a list of logits; set `external_module` in a YAML and run with `--model external`. The default external loss is BCE+Dice; customize `baseline_loss` for its authentic objective. Record all repository commits and adaptation details. No official third-party code is redistributed here.
-
-## 6. Generated outputs and provenance
-
-`reports/summary_long.csv` contains measured means, sample SD, t-based 95% confidence intervals and sample counts. For CV, every seed is pooled over all five out-of-fold test folds before computing across-seed SD. `per_seed.csv` and `all_image_metrics.csv` retain the source values. Wilcoxon paired tests average matched seeds per image and use subject-level pairs for CHASE; report raw and Holm-adjusted p-values plus rank-biserial effect sizes. Comparisons with only partial runs should be considered exploratory, not manuscript-ready. F1 and Dice are identical under a shared binary aggregation convention. No hardcoded manuscript statistics appear in the calculation.
-
-| Manuscript requirement | Code/output |
-| --- | --- |
-| Table 5, Figure 7 | `table05_segmentation*`, `fig07_segmentation.png`, per-seed/CI CSV |
-| Tables 6, 6a; Figure 8 | `table06_baselines*`, `table06a_training_runs.csv`, `fig08_*` |
-| Table 7; Figures 9–10 | `table07_topology*`, `fig09_*`, `fig10_*` |
-| Tables 8, 8a, 8b; Figure 11 | `table08_ablation*`, `table08a_ablation_tests.csv`, `table08b_per_run.csv`, `fig11_*` |
-| Tables 9, 9a | `table09_transfer*`, `table09a_alignment*`, alignment tests |
-| Table 10; Figure 12 | `table10_corruption_severity.csv`, `fig12_*` |
-| Tables 11, 11a; Figures 13–14 | `table11_uncertainty*`, `tables10_11a_extras.csv`, `fig13_*`, `fig14_*` |
-| Table 12; Figure 15 | `table12_calibre.csv`, `fig15_*` |
-| Figures 4–6, 16–18 | `data_*`, `fig16_*`, `fig17_*`, `fig18_*` from saved predictions |
-| Table 13; Figure 19 | `table13_profile*`, `fig19_latency.png` |
-| Table 14; Figure 20 | `table14_baseline_tests.csv`, paired statistics (effect sizes and deltas) |
-| Table 15; Figure 21 | Literature-based qualitative comparison; not a training metric, must be checked separately against cited papers. |
-
-
+All 11 named baseline families have runnable **independent binary-segmentation adaptations**, with documented losses and selected learning rates, not exact copies of original source. `unet`, `attention_unet`, `unetpp`, `cenet`, `sa_unet`, `iternet`, `transunet`, `swin_unet`, `resunetpp`, `tffm`, `ugir`. Their architecture and pretraining may differ from the authors' exact implementations. In particular TransUNet uses a ResNet-50 and a compact Transformer rather than the original ImageNet-21K R50-ViT-B/16 checkpoint; Swin uses Torchvision Swin-T and a convolutional skip decoder; TFFM is a latent cosine-kNN graph binary adaptation; UGIR uses entropy-gated shared-weight iterative refinement. **Do not describe these outputs as faithful official reproductions without verifying them against original code.** The TFFM source/paper are at <https://tffm-module.github.io/> and <https://arxiv.org/abs/2601.19136>; UGIR DOI 10.1109/ACCESS.2026.3715539. For publication-grade baseline reproduction, replace adapters with the verified official implementations under the same data protocol. An external model interface is available: a Python module on `PYTHONPATH` exposing `build_model(config)` returning an `nn.Module` whose forward accepts RGB B×3×H×W and returns B×1×H×W logits or a list of logits; set `external_module` in a YAML and run with `--model external`. The default external loss is BCE+Dice; customize `baseline_loss` for its authentic objective. Record all repository commits and adaptation details. No official third-party code is redistributed here.
 
 ## 7. File map
 
