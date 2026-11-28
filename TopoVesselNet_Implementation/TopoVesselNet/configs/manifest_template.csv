@@ -1,0 +1,4 @@
+dataset,image_id,subject_id,image,mask,fov,mask2
+DRIVE,21,21,../datasets/DRIVE/training/images/21_training.tif,../datasets/DRIVE/training/1st_manual/21_manual1.gif,../datasets/DRIVE/training/mask/21_training_mask.gif,
+STARE,im0001,im0001,../datasets/STARE/images/im0001.ppm,../datasets/STARE/labels-ah/im0001.ah.ppm,,../datasets/STARE/labels-vk/im0001.vk.ppm
+CHASE_DB1,Image_01L,01,../datasets/CHASE_DB1/Image_01L.jpg,../datasets/CHASE_DB1/Image_01L_1stHO.png,,../datasets/CHASE_DB1/Image_01L_2ndHO.png

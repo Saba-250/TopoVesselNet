@@ -1,0 +1,8 @@
+# Resource-constrained pilot only; NOT the manuscript's batch-size-4 protocol.
+batch_size: 1
+workers: 2
+amp: true
+# Start with these fewer epochs for development. Use default.yaml for final experiments.
+epochs: 25
+patience: 10
+refine_epochs: 5

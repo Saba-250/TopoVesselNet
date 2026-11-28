@@ -1,0 +1,15 @@
+Python 3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]
+Linux-6.18.57-x86_64-with-glibc2.41
+torch 2.10.0+cpu
+torchvision 0.25.0+cpu
+CUDA available: False
+numpy 2.3.5
+scipy 1.17.0
+scikit-image 0.26.0
+OpenCV 4.13.0
+scikit-learn 1.8.0
+pandas 2.2.3
+Production CPU 512 x 512 forward with random weights: vessel/boundary/skeleton (1,1,512,512), coarse (1,1,32,32). Main model parameter count (no domain head) 35,326,594.
+Single-image synthetic checkpoint inference: success.
+Full job matrix: 730 jobs.
+LODO balanced batch (two per source), target exclusion and domain classifier backpropagation: PASS.

@@ -1,0 +1,22 @@
+# Development only. Not comparable to manuscript experiments.
+size: 64
+width: 8
+backbone: tiny_test
+bottleneck_size: 8
+pretrained: false
+workers: 0
+batch_size: 4
+epochs: 1
+warmup: 0
+graph_warmup: 0
+min_nodes: 2
+mc_passes: 3
+refine_epochs: 1
+refine_batch: 16
+crop_size: 16
+patches_per_image: 8
+min_component: 2
+soft_skeleton_iters: 2
+illumination_sigma: 3.0
+amp: false
+synthetic: true
