@@ -507,10 +507,6 @@ The framework incorporates reproducibility mechanisms including:
 - Automated metric calculation.
 - Structured result storage.
 
-Multiple experiments can be executed independently and resumed when compatible configurations and output directories are maintained.
-
-
-
 ## Citation
 
 If you use TopoVesselNet in your research, please cite the corresponding publication when available.
