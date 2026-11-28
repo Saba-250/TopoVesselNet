@@ -1,4 +1,3 @@
-"""Monte-Carlo dropout, crop selection, frozen training caches, and one-time blending."""
 import numpy as np, torch
 from scipy import ndimage as ndi
 from torch.utils.data import Dataset
