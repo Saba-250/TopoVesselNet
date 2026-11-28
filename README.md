@@ -314,18 +314,6 @@ Reduced-resource configurations may modify batch size, training epochs, and othe
 
 ## Model Training
 
-### Train TopoVesselNet on DRIVE
-
-```bash
-python run.py train \
-    --manifest data/manifest.csv \
-    --out results/within/topovesselnet_A09/DRIVE/fold0/seed17 \
-    --target DRIVE \
-    --seed 17 \
-    --device cuda \
-    --resume
-```
-
 ### Train Using CPU
 
 ```bash
@@ -335,18 +323,6 @@ python run.py train \
     --target DRIVE \
     --seed 17 \
     --device cpu
-```
-
-### Resume Training
-
-```bash
-python run.py train \
-    --manifest data/manifest.csv \
-    --out results/within/topovesselnet_A09/DRIVE/fold0/seed17 \
-    --target DRIVE \
-    --seed 17 \
-    --device cuda \
-    --resume
 ```
 
 The training pipeline supports:
